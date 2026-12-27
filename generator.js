@@ -10,6 +10,8 @@ const LEVELS = {
   master: { minGivens: 0, tiers: [5] }
 };
 
+export const DIFFICULTIES = Object.keys(LEVELS);
+
 // Removes numbers in random order while the puzzle keeps exactly one solution.
 export function dig(solution, minGivens, rng) {
   const givens = solution.slice();

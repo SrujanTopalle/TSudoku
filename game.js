@@ -1,12 +1,14 @@
 // The rules of play. Every action returns a new game, or the same object if nothing changed.
 import { PEERS, bit } from './solver.js';
 
+export const SAVE_VERSION = 1;
+
 export function createGame(
   { difficulty, givens, solution },
   { timeLimitMs = null, notesDisabled = false, mistakeLimit = null } = {}
 ) {
   return {
-    version: 1,
+    version: SAVE_VERSION,
     id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`,
     difficulty,
     settings: { timeLimitMs, notesDisabled, mistakeLimit },

@@ -1,29 +1,22 @@
 // Draws the game and turns taps into actions. The rules themselves live in game.js.
+import { formatTime } from './clock.js';
+import { button, element } from './dom.js';
 import { completedDigits, isLocked } from './game.js';
 import { PEERS, digitsIn } from './solver.js';
 
 const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+const URGENT_MS = 30000;
 
-function element(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
-
-function button(label, onClick, className) {
-  const node = element('button', className, label);
-  node.type = 'button';
-  node.addEventListener('click', onClick);
-  return node;
-}
-
-export function createGameScreen(container, { onAction }) {
+export function createGameScreen(container, { onAction, onMenu, onPause, onResume }) {
   let game = null;
   let selected = null;
   let notesOn = false;
 
+  const time = element('p', 'time');
+  time.setAttribute('role', 'timer');
   const status = element('p', 'status');
+  const header = element('div', 'header');
+  header.append(button('Menu', onMenu, 'menu'), status, button('Pause', onPause, 'pause'));
   const board = element('div', 'board');
   board.setAttribute('role', 'group');
   board.setAttribute('aria-label', 'Sudoku grid');
@@ -69,7 +62,22 @@ export function createGameScreen(container, { onAction }) {
   const tools = element('div', 'tools');
   tools.append(notesButton, eraseButton, undoButton, hintButton);
 
-  container.replaceChildren(status, board, numbers, tools);
+  // Takes the grid's place, so the puzzle cannot be studied while the clock is stopped.
+  const pausePanel = element('div', 'pause-panel');
+  pausePanel.append(element('h2', '', 'Paused'),
+    button('Resume', onResume, 'primary wide'), button('Menu', onMenu, 'wide secondary'));
+
+  container.replaceChildren(time, header, board, pausePanel, numbers, tools);
+
+  function drawTime() {
+    const { timeLimitMs } = game.settings;
+    time.hidden = timeLimitMs === null;
+    container.classList.toggle('timed', !time.hidden);
+    if (time.hidden) return;
+    const remaining = timeLimitMs - game.elapsedMs;
+    time.textContent = formatTime(remaining, { countdown: true });
+    time.classList.toggle('urgent', remaining <= URGENT_MS);
+  }
 
   function drawCell(cell, index) {
     const value = game.values[index];
@@ -103,6 +111,12 @@ export function createGameScreen(container, { onAction }) {
 
   function draw() {
     const { mistakeLimit, notesDisabled } = game.settings;
+    const paused = game.status === 'paused';
+    container.classList.toggle('paused', paused);
+    board.hidden = paused;
+    pausePanel.hidden = !paused;
+    drawTime();
+
     status.textContent =
       `Mistakes ${game.mistakes}${mistakeLimit === null ? '' : `/${mistakeLimit}`}`;
     cells.forEach(drawCell);
@@ -126,6 +140,11 @@ export function createGameScreen(container, { onAction }) {
       }
       game = next;
       draw();
+    },
+    // Updates only the time, for the frequent ticks.
+    renderTime(next) {
+      game = next;
+      drawTime();
     }
   };
 }

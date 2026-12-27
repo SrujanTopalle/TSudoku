@@ -52,19 +52,171 @@ button.primary { background: var(--accent); color: #fff; font-weight: 600; }
     max(12px, env(safe-area-inset-left));
 }
 
-h1 { margin: 0; font-size: 40px; }
-.subtitle, .version { margin: 0; color: var(--muted); }
-.version { font-size: 13px; }
-.wide { width: 100%; max-width: 320px; min-height: 50px; border-radius: 12px; }
-button.wide:not(.primary) { background: var(--card); color: var(--accent); }
+h1 { margin: 0; font-size: 36px; text-align: center; }
+.title { position: relative; }
+.stats-link {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  min-height: 44px;
+  transform: translateY(-50%);
+  color: var(--accent);
+  font-size: 15px;
+}
+.stats { width: 100%; max-width: 360px; border-collapse: collapse; border-radius: 12px; background: var(--card); }
+.stats th, .stats td { padding: 12px 14px; text-align: right; font-variant-numeric: tabular-nums; }
+.stats th { color: var(--muted); font-size: 13px; }
+.stats th:first-child, .stats td:first-child { text-align: left; }
+.stats tr + tr { border-top: 1px solid var(--line); }
+.version { margin: 0; color: var(--muted); font-size: 13px; }
+.wide { flex-shrink: 0; width: 100%; max-width: 360px; min-height: 50px; border-radius: 12px; }
+
+/* The options scroll when they do not fit, so Start game stays in view. */
+#start-screen { height: 100vh; height: 100dvh; gap: 8px; }
+.start-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  max-width: 360px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.start-inner { display: flex; flex-direction: column; gap: 10px; margin: auto 0; }
+
+.wheel {
+  position: relative;
+  flex-shrink: 0;
+  height: 220px;
+  border-radius: 12px;
+  background: var(--card);
+}
+.wheel:has(.wheel-list:focus-visible) { box-shadow: inset 0 0 0 2px var(--accent); }
+/* The band behind the selected row. */
+.wheel::before {
+  content: "";
+  position: absolute;
+  top: 88px;
+  right: 10px;
+  left: 10px;
+  height: 44px;
+  border-radius: 8px;
+  background: #e9e9ee;
+}
+.wheel-list {
+  position: relative;
+  height: 100%;
+  padding: 88px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: none;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(transparent, #000 40%, #000 60%, transparent);
+  mask-image: linear-gradient(transparent, #000 40%, #000 60%, transparent);
+}
+.wheel-list::-webkit-scrollbar { display: none; }
+.wheel-row {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  scroll-snap-align: center;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+/* Tilts rows like a drum where the browser supports it. */
+@supports (animation-timeline: view()) {
+  .wheel-row span {
+    animation: wheel-tilt linear both;
+    animation-timeline: view();
+  }
+  @keyframes wheel-tilt {
+    from { transform: perspective(300px) rotateX(-55deg); }
+    50% { transform: perspective(300px) rotateX(0deg); }
+    to { transform: perspective(300px) rotateX(55deg); }
+  }
+}
+
+.option { flex-shrink: 0; border-radius: 12px; background: var(--card); }
+.option-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  padding: 0 14px;
+  cursor: pointer;
+}
+.switch {
+  position: relative;
+  width: 51px;
+  height: 31px;
+  margin: 0;
+  border-radius: 16px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: #d1d1d6;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+  transition: transform 0.2s;
+}
+.switch:checked { background: #34c759; }
+.switch:checked::after { transform: translateX(20px); }
+
+.time-wheels { display: flex; }
+.time-wheels .wheel { flex: 1; min-width: 0; }
 
 /* The grid fills the width, but shrinks on short screens so nothing scrolls. */
 #game-screen {
   --size: min(100vw - 24px,
-    100dvh - 220px - env(safe-area-inset-top) - env(safe-area-inset-bottom), 480px);
+    100dvh - 240px - env(safe-area-inset-top) - env(safe-area-inset-bottom), 480px);
 }
+#game-screen.timed {
+  --size: min(100vw - 24px,
+    100dvh - 290px - env(safe-area-inset-top) - env(safe-area-inset-bottom), 480px);
+}
+.time { margin: 0; font-size: 32px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.time.urgent { color: var(--error); }
 
+/* Equal side columns keep the counter centred. */
+.header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  width: 100%;
+  max-width: 480px;
+}
+.menu, .pause { min-height: 44px; padding: 0 4px; color: var(--accent); }
+.menu { justify-self: start; }
+.pause { justify-self: end; }
 .status { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.pause-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: var(--size);
+  height: var(--size);
+  padding: 24px;
+}
+.pause-panel h2 { margin: 0; }
+button.secondary { background: var(--card); color: var(--accent); }
+/* Hidden in place, so nothing jumps around. */
+.paused .numbers, .paused .tools, .paused .header button { visibility: hidden; }
 
 .board {
   display: grid;
@@ -120,7 +272,7 @@ button.wide:not(.primary) { background: var(--card); color: var(--accent); }
   color: var(--accent);
   font-size: 26px;
 }
-.tools { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.tools { grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 8px; }
 .tools button { height: 48px; border-radius: 10px; background: var(--card); font-size: 15px; }
 .tools button[aria-pressed="true"] { background: var(--accent); color: #fff; }
 
@@ -134,7 +286,7 @@ dialog {
 }
 dialog::backdrop { background: rgb(0 0 0 / 0.3); }
 dialog h2 { margin: 0 0 8px; font-size: 20px; }
-dialog p { margin: 0 0 8px; }
+dialog p { margin: 0 0 8px; white-space: pre-line; }
 dialog button {
   width: 100%;
   min-height: 44px;
