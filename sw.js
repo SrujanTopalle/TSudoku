@@ -1,8 +1,16 @@
 // Change the version on every release, otherwise phones keep the old files.
-const CACHE = 'sudoku-v1';
+const CACHE = 'sudoku-v2';
 const FILES = [
   './',
   'index.html',
+  'styles.css',
+  'app.js',
+  'game-screen.js',
+  'game.js',
+  'generator-worker.js',
+  'generator.js',
+  'grader.js',
+  'solver.js',
   'manifest.webmanifest',
   'icons/apple-touch-icon.png',
   'icons/icon-192.png',
