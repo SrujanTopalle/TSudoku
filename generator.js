@@ -1,13 +1,26 @@
 import { solve, shuffle } from './solver.js';
-import { gradePuzzle } from './grader.js';
+import { ratePuzzle } from './grader.js';
 
+// Levels are defined by what a person has to do, not only by how many numbers are given.
 // minGivens 0 means "remove as many numbers as possible".
 const LEVELS = {
-  easy: { minGivens: 40, tiers: [1] },
-  medium: { minGivens: 32, tiers: [1] },
-  hard: { minGivens: 0, tiers: [2] },
-  expert: { minGivens: 0, tiers: [3, 4] },
-  master: { minGivens: 0, tiers: [5] }
+  // Checking boxes is enough, and there are always several moves to choose from.
+  easy: {
+    minGivens: 48,
+    accepts: (r) => r.tier === 1 && !r.needsLines && !r.needsCounting && r.fewestBoxMoves >= 6
+  },
+  // Rows and columns have to be checked too.
+  medium: {
+    minGivens: 38,
+    accepts: (r) => r.tier === 1 && r.needsLines && !r.needsCounting
+  },
+  hard: {
+    minGivens: 28,
+    accepts: (r) => (r.tier === 1 && r.needsCounting) || (r.tier === 2 && r.advancedSteps <= 3)
+  },
+  expert: { minGivens: 0, accepts: (r) => r.tier === 2 && r.advancedSteps >= 5 },
+  // Advanced patterns, but never guessing.
+  master: { minGivens: 0, accepts: (r) => r.tier === 3 || r.tier === 4 }
 };
 
 export const DIFFICULTIES = Object.keys(LEVELS);
@@ -28,12 +41,12 @@ export function dig(solution, minGivens, rng) {
 
 export function generatePuzzle(difficulty, rng = Math.random) {
   if (!Object.hasOwn(LEVELS, difficulty)) throw new Error(`Unknown difficulty: ${difficulty}`);
-  const { minGivens, tiers } = LEVELS[difficulty];
+  const { minGivens, accepts } = LEVELS[difficulty];
 
   for (;;) {
     const { solution } = solve(new Array(81).fill(0), { limit: 1, rng });
     const givens = dig(solution, minGivens, rng);
     if (minGivens && givens.filter(Boolean).length > minGivens) continue;
-    if (tiers.includes(gradePuzzle(givens))) return { difficulty, givens, solution };
+    if (accepts(ratePuzzle(givens))) return { difficulty, givens, solution };
   }
 }

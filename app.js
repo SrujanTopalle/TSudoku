@@ -5,6 +5,7 @@ import {
   undo, useHint
 } from './game.js';
 import { createGameScreen } from './game-screen.js';
+import { generatePuzzle } from './generator.js';
 import { createStartScreen } from './start-screen.js';
 import { createStatsScreen } from './stats-screen.js';
 import { clearGame, loadGame, loadStats, recordWin, saveGame, saveStats } from './storage.js';
@@ -30,6 +31,7 @@ let unfinished = loaded.game;
 let clock = null;
 let ticker = null;
 let worker = null;
+let requests = 0; // Lets a cancelled puzzle request be recognised.
 let warnedAboutSaving = false;
 
 function showScreen(screen) {
@@ -93,6 +95,7 @@ function showPopup(title, message, buttons) {
 popup.addEventListener('cancel', (event) => event.preventDefault());
 
 function stopWorker() {
+  requests++;
   worker?.terminate();
   worker = null;
 }
@@ -104,9 +107,20 @@ function requestPuzzle(difficulty) {
       if (data.error) reject(new Error(data.error));
       else resolve(data.puzzle);
     };
+    // Some browsers may not load a background worker offline. The page then makes the
+    // puzzle itself, which only freezes the screen for a moment.
     worker.onerror = () => {
       stopWorker();
-      reject(new Error('The puzzle worker failed'));
+      const request = requests;
+      // The short wait lets the "Creating puzzle" message appear first.
+      setTimeout(() => {
+        if (request !== requests) return;
+        try {
+          resolve(generatePuzzle(difficulty));
+        } catch (error) {
+          reject(error);
+        }
+      }, 50);
     };
     worker.postMessage({ difficulty });
   });
@@ -161,7 +175,7 @@ function showResult({ isNewBest, unsaved }) {
     won: ['You solved it!', [
       timed && `Time: ${formatTime(game.elapsedMs)}`,
       mistakes,
-      `Hints used: ${game.hintsUsed}`,
+      !game.settings.hintsDisabled && `Hints used: ${game.hintsUsed}`,
       isNewBest && 'New best time!',
       unsaved && 'This win could not be saved.'
     ]],
@@ -236,6 +250,13 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) pauseGame();
 });
 window.addEventListener('pagehide', pauseGame);
+
+// Left behind by the test page this app started as.
+try {
+  localStorage.removeItem('sudoku-test-value');
+} catch {
+  // Storage is blocked, so there is nothing to remove.
+}
 
 showStart();
 if (loaded.damaged) {

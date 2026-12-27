@@ -3,8 +3,10 @@
   --background: #f2f2f7;
   --card: #fff;
   --text: #1c1c1e;
-  --muted: #636366;
+  --muted: #48484a;
   --accent: #0066d6;
+  /* Darker than the accent, so entries stay readable on the highlighted cells. */
+  --entered: #004a9c;
   --error: #c40012;
   --line: #c7c7cc;
   --box-line: #3a3a3c;
@@ -175,6 +177,13 @@ h1 { margin: 0; font-size: 36px; text-align: center; }
 .switch:checked { background: #34c759; }
 .switch:checked::after { transform: translateX(20px); }
 
+/* Short phones: tighter spacing, so all the switches show without scrolling. */
+@media (max-height: 700px) {
+  .start-inner { gap: 8px; }
+  .start-inner h1 { font-size: 30px; }
+  .option-row { min-height: 44px; }
+}
+
 .time-wheels { display: flex; }
 .time-wheels .wheel { flex: 1; min-width: 0; }
 
@@ -236,7 +245,7 @@ button.secondary { background: var(--card); color: var(--accent); }
   overflow: hidden;
   border-right: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
-  color: var(--accent);
+  color: var(--entered);
   font-size: calc(var(--size) / 15);
   line-height: 1;
 }
@@ -250,7 +259,26 @@ button.secondary { background: var(--card); color: var(--accent); }
 .cell.related { background: #e6eefa; }
 .cell.match { background: #bdd7f8; }
 .cell.selected { background: #9cc6fb; box-shadow: inset 0 0 0 2px var(--accent); }
-.cell.wrong { background: #ffdde0; color: var(--error); }
+/* Underlined too, so colour is not the only sign. */
+.cell.wrong {
+  background: #ffdde0;
+  color: var(--error);
+  text-decoration: underline 2px;
+  text-underline-offset: 3px;
+}
+
+/* Hint markings. */
+.cell.hint-area { background: #e6eefa; }
+.cell.hint-removal { background: #ffdde0; }
+.cell.hint-cause { background: #ffdf8a; }
+.cell.hint-focus { background: #b9ebc3; box-shadow: inset 0 0 0 2px #1d7a35; }
+.notes .struck { color: var(--error); font-weight: 700; text-decoration: line-through; }
+/* Candidates a hint talks about are larger and darker than ordinary notes. */
+.hint-focus .notes, .hint-removal .notes {
+  color: var(--text);
+  font-size: calc(var(--size) / 30);
+  font-weight: 700;
+}
 
 .notes {
   display: grid;
@@ -276,6 +304,39 @@ button.secondary { background: var(--card); color: var(--accent); }
 .tools button { height: 48px; border-radius: 10px; background: var(--card); font-size: 15px; }
 .tools button[aria-pressed="true"] { background: var(--accent); color: #fff; }
 
+.hint-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 480px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--card);
+}
+.hint-panel h2 { margin: 0; font-size: 17px; }
+.hint-panel p { margin: 0; font-size: 15px; line-height: 1.35; }
+.hint-buttons { display: flex; gap: 8px; }
+.hint-buttons button {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 10px;
+  color: var(--accent);
+  background: var(--background);
+  white-space: nowrap;
+}
+.hint-buttons button.primary { flex: 1.5; background: var(--accent); color: #fff; }
+
+/* The grid shrinks on short screens to make room for the explanation. */
+#game-screen.hinting {
+  --size: min(100vw - 24px,
+    100dvh - 300px - env(safe-area-inset-top) - env(safe-area-inset-bottom), 480px);
+}
+#game-screen.timed.hinting {
+  --size: min(100vw - 24px,
+    100dvh - 352px - env(safe-area-inset-top) - env(safe-area-inset-bottom), 480px);
+}
+
 dialog {
   width: min(300px, 100vw - 48px);
   padding: 20px;
@@ -294,3 +355,40 @@ dialog button {
   border-radius: 10px;
 }
 dialog button:not(.primary) { background: var(--background); color: var(--accent); }
+
+/* Short screens: the header steps aside to give the grid room while a hint is open. */
+@media (orientation: portrait) and (max-height: 600px) {
+  #game-screen.hinting .header { display: none; }
+  #game-screen.hinting {
+    --size: min(100vw - 24px,
+      100dvh - 244px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+  #game-screen.timed.hinting {
+    --size: min(100vw - 24px,
+      100dvh - 296px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+}
+
+/* A phone on its side: the grid on the left, everything else beside it. */
+@media (orientation: landscape) and (max-height: 500px) {
+  #game-screen, #game-screen.timed, #game-screen.hinting, #game-screen.timed.hinting {
+    --size: min(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom),
+      100vw - 360px - env(safe-area-inset-left) - env(safe-area-inset-right));
+  }
+  #game-screen {
+    display: grid;
+    grid-template-columns: var(--size) minmax(0, 320px);
+    grid-template-areas: "board time" "board header" "board numbers" "board tools";
+    align-content: center;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 16px;
+  }
+  .board, .pause-panel { grid-area: board; }
+  .time { grid-area: time; justify-self: center; }
+  .header { grid-area: header; }
+  .numbers { grid-area: numbers; grid-template-columns: repeat(3, 1fr); }
+  .numbers button, .tools button { height: 44px; }
+  .tools { grid-area: tools; }
+  .hint-panel { grid-column: 2; grid-row: 3 / 5; }
+}

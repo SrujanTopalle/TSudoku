@@ -18,13 +18,15 @@ const isGrid = (list, isValid) => Array.isArray(list) && list.length === 81 && l
 // May throw on badly shaped data, which also counts as damaged.
 function isSavedGame(game) {
   const { settings, givens, solution, values, notes, hinted, undo } = game;
-  const { timeLimitMs, notesDisabled, mistakeLimit } = settings;
+  // Games saved before hints could be disabled have no hintsDisabled.
+  const { timeLimitMs, notesDisabled, hintsDisabled = false, mistakeLimit } = settings;
 
   return game.version === SAVE_VERSION &&
     typeof game.id === 'string' &&
     DIFFICULTIES.includes(game.difficulty) &&
     ['playing', 'paused'].includes(game.status) &&
     typeof notesDisabled === 'boolean' &&
+    typeof hintsDisabled === 'boolean' &&
     (mistakeLimit === null || isWhole(mistakeLimit, 1, 10)) &&
     isWhole(game.mistakes, 0) &&
     isWhole(game.hintsUsed, 0, 81) &&

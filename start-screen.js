@@ -66,6 +66,7 @@ export function createStartScreen(container, { onStart, onResume, onStats }) {
   const time = createTimeWheels();
   const timer = createOption('Timer', time);
   const disableNotes = createOption('Disable notes');
+  const disableHints = createOption('Disable hints');
   const mistakeLimit = createOption('Mistake limit', mistakes);
 
   const title = element('div', 'title');
@@ -73,7 +74,7 @@ export function createStartScreen(container, { onStart, onResume, onStats }) {
 
   const inner = element('div', 'start-inner');
   inner.append(title, difficulty.element,
-    timer.element, disableNotes.element, mistakeLimit.element);
+    timer.element, disableNotes.element, disableHints.element, mistakeLimit.element);
   const content = element('div', 'start-content');
   content.append(inner);
 
@@ -82,6 +83,7 @@ export function createStartScreen(container, { onStart, onResume, onStats }) {
     settings: {
       timeLimitMs: timer.input.checked ? time.getMs() : null,
       notesDisabled: disableNotes.input.checked,
+      hintsDisabled: disableHints.input.checked,
       mistakeLimit: mistakeLimit.input.checked ? mistakes.getValue() : null
     }
   }), 'primary wide');

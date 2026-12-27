@@ -1,5 +1,5 @@
 // Change the version on every release, otherwise phones keep the old files.
-const CACHE = 'sudoku-v5';
+const CACHE = 'sudoku-v8';
 const FILES = [
   './',
   'index.html',
@@ -7,6 +7,7 @@ const FILES = [
   'app.js',
   'clock.js',
   'dom.js',
+  'hint.js',
   'start-screen.js',
   'stats-screen.js',
   'storage.js',

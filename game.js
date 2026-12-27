@@ -5,13 +5,13 @@ export const SAVE_VERSION = 1;
 
 export function createGame(
   { difficulty, givens, solution },
-  { timeLimitMs = null, notesDisabled = false, mistakeLimit = null } = {}
+  { timeLimitMs = null, notesDisabled = false, hintsDisabled = false, mistakeLimit = null } = {}
 ) {
   return {
     version: SAVE_VERSION,
     id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`,
     difficulty,
-    settings: { timeLimitMs, notesDisabled, mistakeLimit },
+    settings: { timeLimitMs, notesDisabled, hintsDisabled, mistakeLimit },
     givens: givens.slice(),
     solution: solution.slice(),
     values: givens.slice(),
@@ -93,7 +93,7 @@ const removeFromHistory = (history, hintCell, digit) => history
   .filter((step) => step.length);
 
 export function useHint(game, cell) {
-  if (!canChange(game, cell)) return game;
+  if (!canChange(game, cell) || game.settings.hintsDisabled) return game;
   const next = copy(game);
   next.hinted = game.hinted.slice();
   next.hinted[cell] = true;
