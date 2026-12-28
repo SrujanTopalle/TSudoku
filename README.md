@@ -2,7 +2,7 @@
 
 A Sudoku game that runs on your phone like an app, without an app store. Install it from your browser, then play offline.
 
-**Play:** `https://YOUR-USERNAME.github.io/sudoku/`
+**Play:** `https://srujantopalle.github.io/TSudoku/`
 
 ## Features
 
